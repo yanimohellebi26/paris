@@ -14,7 +14,6 @@ export interface Bar {
   image: string;
   priceLevel: 1 | 2 | 3;
   rating: number;
-  ratingOutOf: string;
   totalRatings: number;
   address: string;
   quartier: string;
@@ -30,16 +29,12 @@ export interface Bar {
   musique: string[];
   extras: string[];
   reviews: Review[];
-  // New enriched fields
   prixMinHH: number; // numeric price for sorting (lowest HH pint price in €)
   programmation?: string[]; // weekly events
   formulesGroupe?: { nom: string; prix: string; details: string }[];
   plateformes?: string[]; // reservation platforms
   architecture?: string;
-  ambiance?: string;
   entree: string; // entry conditions
-  trancheAge?: string;
-  ancienNom?: string;
 }
 
 export const barsData: Bar[] = [
@@ -48,10 +43,9 @@ export const barsData: Bar[] = [
     name: "Tara Tata",
     type: "bar-dansant",
     arrondissement: "1er",
-    image: "https://images.unsplash.com/photo-1699463702612-6d364f588a62?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwYXJpcyUyMGJhciUyMGNoYXRlbGV0JTIwdW5kZXJncm91bmQlMjBjbHVifGVufDF8fHx8MTc3Mjk0MTQwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+    image: "https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?fit=max&fm=jpg&q=80&w=1080",
     priceLevel: 1,
     rating: 4.4,
-    ratingOutOf: "4.4/5",
     totalRatings: 112,
     address: "49 rue Berger",
     quartier: "Châtelet / Les Halles",
@@ -73,15 +67,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 5,
     programmation: ["DJ Sets", "Karaoké"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à tous les niveaux, DJ Sets exclusif, karaoké gratuit" },
-    ],
     plateformes: ["LesBarrés", "Privateaser"],
     architecture: "Deux niveaux : resto chic avec murs végétaux en haut, club avec DJ sets et karaoké au sous-sol",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
-    ancienNom: "Le Else",
   },
   {
     id: 2,
@@ -91,7 +79,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1762702802267-e13aae28b281?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzdG9uZSUyMGNlbGxhciUyMHdpbmUlMjBiYXIlMjB1bmRlcmdyb3VuZHxlbnwxfHx8fDE3NzI5NDE0MTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 2,
     rating: 4.85,
-    ratingOutOf: "9.7/10",
     totalRatings: 323,
     address: "89 Rue Montmartre",
     quartier: "Montmartre / Bourse",
@@ -121,9 +108,7 @@ export const barsData: Bar[] = [
     ],
     plateformes: ["LesBarrés"],
     architecture: "Bistrot chaleureux de jour, club exclusif la nuit dans ses caves voûtées en pierres apparentes",
-    ambiance: "Caméléon",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 3,
@@ -133,7 +118,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1768949005507-8c0f571285f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxlbGVnYW50JTIwY29ja3RhaWwlMjBiYXIlMjBjb3VudGVyJTIwZGltfGVufDF8fHx8MTc3Mjk0MTQwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 2,
     rating: 4.8,
-    ratingOutOf: "9.6/10",
     totalRatings: 89,
     address: "43 Rue Saint-Honoré",
     quartier: "Saint-Honoré",
@@ -155,14 +139,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 4,
     programmation: ["DJ Sets", "Lounge"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Bar à cocktails haut de gamme avec une touche de luxe accessible",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 4,
@@ -172,7 +151,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1740711660728-358beff2c1e2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzcGVha2Vhc3klMjB2aW50YWdlJTIwYmFyJTIwdmVsdmV0fGVufDF8fHx8MTc3Mjk0MTQwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 2,
     rating: 4.5,
-    ratingOutOf: "N/D",
     totalRatings: 78,
     address: "130 Rue de Rivoli",
     quartier: "Rivoli / Châtelet",
@@ -194,24 +172,18 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 0,
     programmation: ["Jazz", "Lounge"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Speakeasy mystérieux à l'atmosphère des années 50",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 5,
     name: "Le Scilicet",
     type: "bar",
     arrondissement: "1er",
-    image: "https://images.unsplash.com/photo-1627809904630-897a28f70f94?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwYXJpcyUyMHF1YWklMjByaXZlcnNpZGUlMjBiYXIlMjBuaWdodxlbnwxfHx8fDE3NzI5NDE0MTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    image: "https://images.unsplash.com/photo-1470337458703-46ad1756a187?fit=max&fm=jpg&q=80&w=1080",
     priceLevel: 2,
     rating: 4.3,
-    ratingOutOf: "N/D",
     totalRatings: 95,
     address: "134 Voie Georges Pompidou",
     quartier: "Sous le Pont au Change",
@@ -233,14 +205,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 0,
     programmation: ["Chill", "Groovy", "DJ Sets"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Ancien repaire d'égoutiers sous le Pont au Change, avec vue imprenable sur la Conciergerie",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 6,
@@ -250,7 +217,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1648411897425-7713de428509?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx1bmRlcmdyb3VuZCUyMGJhciUyMGRhcmslMjBtb29keSUyMGludGltYXRlfGVufDF8fHx8MTc3Mjk0MTQxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 1,
     rating: 4.8,
-    ratingOutOf: "9.6/10",
     totalRatings: 156,
     address: "23 rue Mouffetard",
     quartier: "Quartier Latin / Mouffetard",
@@ -272,14 +238,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 4,
     programmation: ["Retro-Gaming", "Blind Tests", "DJ Sets"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Institution de la rue Mouffetard avec architecture industrielle en haut et magnifique cave voûtée en sous-sol",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 7,
@@ -289,7 +250,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1766650577234-683e2842c4fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkYW5jaW5nJTIwYmFyJTIwbmlnaHRjbHViJTIwZGolMjBzZXR8ZW58MXx8fHwxNzcyOTQxNDA4fDA&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 2,
     rating: 4.95,
-    ratingOutOf: "9.9/10",
     totalRatings: 210,
     address: "3 rue de l'Ancienne Comédie",
     quartier: "Saint-Germain-des-Prés",
@@ -311,14 +271,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 5,
     programmation: ["DJ Sets", "Éclectique"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Club polymorphe avec caves voûtées interconnectées et salles thématiques (Chill, Nouba, Java)",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 8,
@@ -328,7 +283,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1712569536979-d89c5af88e0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWVyJTIwcG9uZyUyMGJhciUyMGdhbWVzJTIwZnVufGVufDF8fHx8MTc3Mjk0MTQxOHww&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 1,
     rating: 4.2,
-    ratingOutOf: "N/D",
     totalRatings: 134,
     address: "5 Rue Saint-Sulpice",
     quartier: "Odéon / Saint-Sulpice",
@@ -350,14 +304,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 3.5,
     programmation: ["Ambiance festive", "Éclectique"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à tous les niveaux, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Trois niveaux : étage avec bière-pong et écrans de projection, RDC intimiste, sous-sol festif",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 9,
@@ -367,7 +316,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1762117361025-52f24e45d9ac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0cm9waWNhbCUyMGRlY29yJTIwYmFyJTIwZXhvdGljJTIwcGxhbnRzfGVufDF8fHx8MTc3Mjk0MTQxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 2,
     rating: 4.55,
-    ratingOutOf: "9.1/10",
     totalRatings: 267,
     address: "84 Quai de Jemmapes",
     quartier: "Canal Saint-Martin",
@@ -389,14 +337,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 0,
     programmation: ["Caribéen", "Salsa", "Ambiance tropicale", "DJ Sets"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Lieu immersif au bord du Canal Saint-Martin. Décor grandiloquent évoquant les hôtels coloniaux et jardins tropicaux",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 10,
@@ -406,7 +349,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1649523550508-4bb669a65b85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb25jZXJ0JTIwdmVudUUlMjBsaXZlJTIwbXVzaWMlMjBjcm93ZHxlbnwxfHx8fDE3NzI5NDE0MTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 2,
     rating: 4.4,
-    ratingOutOf: "N/D",
     totalRatings: 345,
     address: "19-21 rue Boyer",
     quartier: "Belleville / Ménilmontant",
@@ -428,14 +370,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 0,
     programmation: ["Soul", "Funk", "Indie Rock", "Live"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Mastodonte culturel de l'Est parisien : café-concert, club en sous-sol, espaces d'exposition et rooftop panoramique",
-    ambiance: "Chic et festive",
-    entree: "Gratuit",
-    trancheAge: "18+",
+    entree: "Concerts 20-31 €",
   },
   {
     id: 11,
@@ -445,7 +382,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1765021099216-91831af66745?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb2NrdGFpbCUyMGJhciUyMG5pZ2h0bGlmZSUyMGludGVyaW9yfGVufDF8fHx8MTc3Mjk0MDk3Nnww&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 1,
     rating: 4.3,
-    ratingOutOf: "N/D",
     totalRatings: 187,
     address: "Frontière 19e/11e",
     quartier: "Est parisien",
@@ -467,14 +403,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 4,
     programmation: ["House", "Rap", "Techno", "Hard Techno"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Institution de 11 ans : rade de quartier en haut avec couscous le mercredi, cave brute sonorisée en bas avec house, rap, techno et hard techno",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 12,
@@ -484,7 +415,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1760389528218-e69363eae2ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxuZW9uJTIwcmVkJTIwYmFyJTIwY2FmZSUyMHVyYmFuJTIwbmlnaHR8ZW58MXx8fHwxNzcyOTQxNDEyfDA&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 1,
     rating: 4.2,
-    ratingOutOf: "N/D",
     totalRatings: 198,
     address: "44 Boulevard de la Villette",
     quartier: "Villette / Belleville",
@@ -506,14 +436,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 4,
     programmation: ["Électro", "Rock", "Hip-Hop", "DJ Sets"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Identité visuelle unique : néons rouges saturant l'espace, charme urbain électrique. Ouvert de 8h à 2h tous les jours. DJ sets éclectiques électro/rock/hip-hop. Expositions et vide-greniers à l'étage",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 13,
@@ -523,7 +448,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1766336387150-1007c800f1be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxuaWdodGNsdWIlMjBkYW5jZSUyMGZsb29yJTIwbmVvbnxlbnwxfHx8fDE3NzI5NDA5NzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 1,
     rating: 4.3,
-    ratingOutOf: "N/D",
     totalRatings: 176,
     address: "89 Rue Amelot",
     quartier: "Oberkampf / République",
@@ -545,14 +469,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 4,
     programmation: ["Underground", "Alternatif", "DJ Sets"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Bar à cocktails minuscule mais à l'énergie colossale. Happy Hour de 19h à 23h. Les DJs mixent collés au public, esprit underground et alternatif. Entrée gratuite",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 14,
@@ -562,7 +481,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1706183681335-5ff0005a2382?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb3p5JTIwdGFwYXMlMjBiYXIlMjB0ZXJyYWNlJTIwZXZlbmluZ3xlbnwxfHx8fDE3NzI5NDE0MTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 1,
     rating: 4.1,
-    ratingOutOf: "N/D",
     totalRatings: 112,
     address: "3 Rue Crespin du Gast",
     quartier: "Oberkampf",
@@ -584,24 +502,18 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 5.5,
     programmation: ["Ambiance cosy", "Lounge"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Bar cosy avec petite terrasse et formules imbattables : 1 bière achetée = 1 bière offerte par personne, ou combo pinte + tapas à 10€. Introduction mesurée et conviviale à la nuit parisienne",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 15,
     name: "Liebe Bar",
     type: "club",
     arrondissement: "9e",
-    image: "https://images.unsplash.com/photo-1641976753016-7061e09bfe19?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZXJsaW4lMjB0ZWNobm8lMjBiYXIlMjBpbmR1c3RyaWFsJTIwbWluaW1hbHxlbnwxfHx8fDE3NzI5NDE0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?fit=max&fm=jpg&q=80&w=1080",
     priceLevel: 1,
     rating: 4.4,
-    ratingOutOf: "N/D",
     totalRatings: 203,
     address: "46 rue du Faubourg Montmartre",
     quartier: "Faubourg Montmartre",
@@ -623,24 +535,18 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 4,
     programmation: ["Techno", "Minimal", "Berlin style"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Le bar de nuit le plus berlinois de Paris ! Ouvert du lundi au dimanche, fermeture entre 4h et 6h du matin. Esthétique minimaliste, entrée libre, techno pure. Pinte à 4€ en HH",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 16,
     name: "Le Bus Palladium",
     type: "club",
     arrondissement: "9e",
-    image: "https://images.unsplash.com/photo-1640954316470-d0e81fa71f93?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxyb2NrJTIwYmFyJTIwcGlnYWxsZSUyMHZpbnRhZ2UlMjBjb25jZXJ0fGVufDF8fHx8MTc3Mjk0MTQxM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+    image: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?fit=max&fm=jpg&q=80&w=1080",
     priceLevel: 3,
     rating: 4.6,
-    ratingOutOf: "Légende",
     totalRatings: 450,
     address: "Quartier Pigalle",
     quartier: "Pigalle",
@@ -662,14 +568,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 0,
     programmation: ["Rock", "Live", "DJ Sets"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "Temple mythique du rock parisien. Salvador Dalí y buvait de la Vittel, Mick Jagger y fêtait son anniversaire, Johnny Hallyday y a fait ses débuts. Gainsbourg l'a immortalisé en 1966. Bar lounge cosy au 1er étage. ⚠️ En rénovation depuis juillet 2022",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
   {
     id: 17,
@@ -679,7 +580,6 @@ export const barsData: Bar[] = [
     image: "https://images.unsplash.com/photo-1559924687-433731b5f852?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxyb29mdG9wJTIwYmFyJTIwdGVycmFjZSUyMGV2ZW5pbmd8ZW58MXx8fHwxNzcyOTQwOTc3fDA&ixlib=rb-4.1.0&q=80&w=1080",
     priceLevel: 1,
     rating: 4.0,
-    ratingOutOf: "Vérifié MisterGoodBeer",
     totalRatings: 98,
     address: "35 rue Descartes",
     quartier: "Panthéon / Mouffetard",
@@ -701,14 +601,9 @@ export const barsData: Bar[] = [
     ],
     prixMinHH: 4,
     programmation: ["Ambiance pub", "Convivial"],
-    formulesGroupe: [
-      { nom: "Formule groupe", prix: "480€", details: "Accès à toutes les salles, DJ Sets exclusif, champagne offert" },
-    ],
     plateformes: ["LesBarrés"],
     architecture: "150 places, pintes à partir de 4€. Vérifié par MisterGoodBeer. Particularité : nourriture obligatoire avec l'alcool, ce qui favorise la convivialité autour d'assiettes partagées",
-    ambiance: "Chic et festive",
     entree: "Gratuit",
-    trancheAge: "18+",
   },
 ];
 
@@ -723,25 +618,4 @@ export const arrondissements = [
   "11e",
   "19e",
   "20e",
-];
-
-export const quartiers = [
-  "Tous",
-  "Châtelet / Les Halles",
-  "Saint-Honoré",
-  "Rivoli / Châtelet",
-  "Quartier Latin / Mouffetard",
-  "Saint-Germain-des-Prés",
-  "Odéon / Saint-Sulpice",
-  "Canal Saint-Martin",
-  "Belleville / Ménilmontant",
-  "Oberkampf / République",
-  "Oberkampf",
-  "Faubourg Montmartre",
-  "Pigalle",
-  "Villette / Belleville",
-  "Est parisien",
-  "Panthéon / Mouffetard",
-  "Montmartre / Bourse",
-  "Sous le Pont au Change",
 ];

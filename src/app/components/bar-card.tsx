@@ -1,7 +1,8 @@
-import { MapPin, Euro, MessageCircle, Clock, Music, Sparkles, Heart, GitCompareArrows, Check } from "lucide-react";
+import { MapPin, MessageCircle, Clock, Music, Sparkles, Heart, GitCompareArrows, Check } from "lucide-react";
 import { motion } from "motion/react";
 import type { Bar } from "./data";
 import { StarRating } from "./star-rating";
+import { formatRating } from "../../lib/bars";
 
 interface BarCardProps {
   bar: Bar;
@@ -37,7 +38,7 @@ export function BarCard({ bar, onShowReviews, distance, isFavorite, onToggleFavo
       <div className="relative h-52 overflow-hidden">
         <img
           src={bar.image}
-          alt={bar.name}
+          alt=""
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
@@ -52,6 +53,8 @@ export function BarCard({ bar, onShowReviews, distance, isFavorite, onToggleFavo
           {/* Favorite button */}
           {onToggleFavorite && (
             <button
+              aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+              aria-pressed={isFavorite}
               onClick={(e) => { e.stopPropagation(); onToggleFavorite(bar.id); }}
               className={`w-8 h-8 rounded-full backdrop-blur-sm flex items-center justify-center transition-all ${
                 isFavorite
@@ -94,7 +97,7 @@ export function BarCard({ bar, onShowReviews, distance, isFavorite, onToggleFavo
         {/* Rating overlay */}
         <div className="absolute bottom-3 left-3 flex items-center gap-2 bg-black/40 backdrop-blur-sm rounded-full px-3 py-1.5">
           <StarRating rating={bar.rating} size={13} />
-          <span className="text-white text-sm">{bar.ratingOutOf}</span>
+          <span className="text-white text-sm">{formatRating(bar.rating)}</span>
         </div>
 
         {/* Closed badge */}

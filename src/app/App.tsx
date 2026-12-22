@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from "react";
 import {
   Search,
   SlidersHorizontal,
@@ -26,46 +26,12 @@ import { barsData, arrondissements } from "./components/data";
 import type { Bar, Review } from "./components/data";
 import { BarCard } from "./components/bar-card";
 import { ReviewModal } from "./components/review-modal";
-import { BarMap } from "./components/bar-map";
 import { BarComparator } from "./components/bar-comparator";
+import { addReview, filterBars, formatRating, haversine, locate } from "../lib/bars";
+import type { Coords, SortOption } from "../lib/bars";
 
-// Haversine distance in km
-function haversine(lat1: number, lng1: number, lat2: number, lng2: number) {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLng = ((lng2 - lng1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-const knownLocations: Record<string, { lat: number; lng: number }> = {
-  chatelet: { lat: 48.8584, lng: 2.3471 },
-  "les halles": { lat: 48.8622, lng: 2.3462 },
-  montmartre: { lat: 48.8867, lng: 2.3431 },
-  bastille: { lat: 48.8533, lng: 2.3692 },
-  republique: { lat: 48.8675, lng: 2.3637 },
-  oberkampf: { lat: 48.865, lng: 2.378 },
-  belleville: { lat: 48.8718, lng: 2.385 },
-  pigalle: { lat: 48.8822, lng: 2.3375 },
-  odeon: { lat: 48.852, lng: 2.339 },
-  "saint germain": { lat: 48.8539, lng: 2.3345 },
-  "quartier latin": { lat: 48.849, lng: 2.347 },
-  mouffetard: { lat: 48.843, lng: 2.35 },
-  "canal saint martin": { lat: 48.871, lng: 2.366 },
-  opera: { lat: 48.8712, lng: 2.3318 },
-  nation: { lat: 48.8483, lng: 2.3953 },
-  "gare du nord": { lat: 48.8809, lng: 2.3553 },
-  "gare de lyon": { lat: 48.8443, lng: 2.3739 },
-  paris: { lat: 48.8566, lng: 2.3522 },
-  rivoli: { lat: 48.8568, lng: 2.347 },
-  "saint honore": { lat: 48.8653, lng: 2.3275 },
-  villette: { lat: 48.889, lng: 2.394 },
-  menilmontant: { lat: 48.866, lng: 2.384 },
-};
-
-type SortOption = "default" | "price-asc" | "price-desc" | "rating-desc" | "rating-asc" | "reviews-desc";
+// Leaflet is only downloaded when the map is opened
+const BarMap = lazy(() => import("./components/bar-map").then((m) => ({ default: m.BarMap })));
 
 const sortLabels: Record<SortOption, { label: string; icon: typeof TrendingUp }> = {
   default: { label: "Par défaut", icon: ArrowUpDown },
@@ -142,23 +108,20 @@ export default function App() {
 
   const [addressInput, setAddressInput] = useState("");
   const [radius, setRadius] = useState(3);
-  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [userCoords, setUserCoords] = useState<Coords | null>(null);
+  const [addressNotFound, setAddressNotFound] = useState(false);
 
   const handleAddressSearch = () => {
-    const normalized = addressInput.trim().toLowerCase();
-    if (!normalized) return;
-    for (const [key, coords] of Object.entries(knownLocations)) {
-      if (normalized.includes(key)) {
-        setUserCoords(coords);
-        return;
-      }
-    }
-    setUserCoords(knownLocations.paris);
+    if (!addressInput.trim()) return;
+    const coords = locate(addressInput);
+    setUserCoords(coords);
+    setAddressNotFound(coords === null);
   };
 
   const clearAddressSearch = () => {
     setAddressInput("");
     setUserCoords(null);
+    setAddressNotFound(false);
   };
 
   const activeFiltersCount = [
@@ -170,113 +133,27 @@ export default function App() {
     showFavoritesOnly,
   ].filter(Boolean).length;
 
-  const filteredBars = useMemo(() => {
-    let result = bars;
+  const filteredBars = useMemo(
+    () =>
+      filterBars(bars, {
+        query: searchQuery,
+        arrondissement: selectedArr,
+        priceLevel: selectedPrice,
+        type: selectedType,
+        minRating,
+        onlyIds: showFavoritesOnly ? favorites : null,
+        center: userCoords,
+        radiusKm: radius,
+        sortBy,
+      }),
+    [bars, searchQuery, selectedArr, selectedPrice, selectedType, minRating, userCoords, radius, sortBy, showFavoritesOnly, favorites]
+  );
 
-    if (showFavoritesOnly) {
-      result = result.filter((b) => favorites.includes(b.id));
-    }
-
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (b) =>
-          b.name.toLowerCase().includes(q) ||
-          b.quartier.toLowerCase().includes(q) ||
-          b.description.toLowerCase().includes(q) ||
-          b.address.toLowerCase().includes(q) ||
-          b.musique.some((m) => m.toLowerCase().includes(q))
-      );
-    }
-
-    if (selectedArr !== "Tous") {
-      result = result.filter((b) => b.arrondissement === selectedArr);
-    }
-
-    if (selectedPrice) {
-      result = result.filter((b) => b.priceLevel === selectedPrice);
-    }
-
-    if (selectedType) {
-      result = result.filter((b) => b.type === selectedType);
-    }
-
-    if (minRating > 0) {
-      result = result.filter((b) => b.rating >= minRating);
-    }
-
-    if (userCoords) {
-      result = result.filter((b) => {
-        const dist = haversine(userCoords.lat, userCoords.lng, b.lat, b.lng);
-        return dist <= radius;
-      });
-    }
-
-    // Sorting
-    switch (sortBy) {
-      case "price-asc":
-        result = [...result].sort((a, b) => {
-          const pa = a.prixMinHH || 999;
-          const pb = b.prixMinHH || 999;
-          return pa - pb;
-        });
-        break;
-      case "price-desc":
-        result = [...result].sort((a, b) => {
-          const pa = a.prixMinHH || 0;
-          const pb = b.prixMinHH || 0;
-          return pb - pa;
-        });
-        break;
-      case "rating-desc":
-        result = [...result].sort((a, b) => b.rating - a.rating);
-        break;
-      case "rating-asc":
-        result = [...result].sort((a, b) => a.rating - b.rating);
-        break;
-      case "reviews-desc":
-        result = [...result].sort((a, b) => b.totalRatings - a.totalRatings);
-        break;
-      default:
-        if (userCoords) {
-          result = [...result].sort((a, b) => {
-            const da = haversine(userCoords.lat, userCoords.lng, a.lat, a.lng);
-            const db = haversine(userCoords.lat, userCoords.lng, b.lat, b.lng);
-            return da - db;
-          });
-        }
-        break;
-    }
-
-    return result;
-  }, [bars, searchQuery, selectedArr, selectedPrice, selectedType, minRating, userCoords, radius, sortBy, showFavoritesOnly, favorites]);
-
-  const getDistance = (bar: Bar) => {
-    if (!userCoords) return null;
-    return haversine(userCoords.lat, userCoords.lng, bar.lat, bar.lng);
-  };
+  const getDistance = (bar: Bar) => (userCoords ? haversine(userCoords, bar) : null);
 
   const handleAddReview = (barId: number, review: Review) => {
-    setBars((prev) =>
-      prev.map((b) => {
-        if (b.id === barId) {
-          const newReviews = [review, ...b.reviews];
-          const newTotal = b.totalRatings + 1;
-          const newRating = (b.rating * b.totalRatings + review.rating) / newTotal;
-          return { ...b, reviews: newReviews, totalRatings: newTotal, rating: newRating };
-        }
-        return b;
-      })
-    );
-    setReviewBar((prev) => {
-      if (prev && prev.id === barId) {
-        const newReviews = [review, ...prev.reviews];
-        const newTotal = prev.totalRatings + 1;
-        const newRating = (prev.rating * prev.totalRatings + review.rating) / newTotal;
-        return { ...prev, reviews: newReviews, totalRatings: newTotal, rating: newRating };
-      }
-      return prev;
-    });
+    setBars((prev) => prev.map((b) => (b.id === barId ? addReview(b, review) : b)));
+    setReviewBar((prev) => (prev && prev.id === barId ? addReview(prev, review) : prev));
   };
 
   const handleMapSelectBar = useCallback((bar: Bar) => {
@@ -292,32 +169,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-slate-950">
-      {/* Personal message banner */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-pink-600/20 via-purple-500/20 to-fuchsia-600/20" />
-        <div className="absolute inset-0">
-          {Array.from({ length: 20 }).map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-white/20 rounded-full animate-pulse"
-              style={{
-                left: `${(i * 5.26 + 2) % 100}%`,
-                top: `${(i * 13.7 + 5) % 100}%`,
-                animationDelay: `${(i * 0.15)}s`,
-              }}
-            />
-          ))}
-        </div>
-        <div className="relative py-4 px-4 text-center">
-          <div className="flex items-center justify-center gap-3">
-            <Heart size={18} className="text-pink-400 animate-pulse" />
-            <p className="text-pink-200 italic text-sm md:text-base">
-              Ehi Maria, un piccolo ricordo per te. Spero che tu trovi il tuo piacere!
-            </p>
-            <Heart size={18} className="text-pink-400 animate-pulse" />
-          </div>
-        </div>
-      </div>
+      {/* Demo notice */}
+      <p className="bg-purple-900/40 px-4 py-2 text-center text-xs text-purple-100">
+        Démo : notes et avis fictifs, photos d'illustration. Prix et horaires relevés début 2026, à vérifier auprès des établissements.
+      </p>
 
       {/* Header */}
       <header className="bg-black/30 backdrop-blur-xl border-b border-white/10 sticky top-0 z-40">
@@ -350,12 +205,16 @@ export default function App() {
               {/* View mode toggle */}
               <div className="flex bg-white/10 rounded-xl border border-white/10 overflow-hidden">
                 <button
+                  aria-label="Vue grille"
+                  aria-pressed={viewMode === "grid"}
                   onClick={() => setViewMode("grid")}
                   className={`p-2.5 transition-all ${viewMode === "grid" ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" : "text-white/50 hover:text-white/80"}`}
                 >
                   <LayoutGrid size={16} />
                 </button>
                 <button
+                  aria-label="Vue carte"
+                  aria-pressed={viewMode === "map"}
                   onClick={() => setViewMode("map")}
                   className={`p-2.5 transition-all ${viewMode === "map" ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" : "text-white/50 hover:text-white/80"}`}
                 >
@@ -365,6 +224,8 @@ export default function App() {
 
               {/* Favorites toggle */}
               <button
+                aria-label="Favoris"
+                aria-pressed={showFavoritesOnly}
                 onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
                 className={`relative flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-sm transition-all ${
                   showFavoritesOnly
@@ -383,6 +244,8 @@ export default function App() {
 
               {/* Filters */}
               <button
+                aria-label="Filtres"
+                aria-expanded={showFilters}
                 onClick={() => setShowFilters(!showFilters)}
                 className={`relative flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm transition-all ${
                   showFilters
@@ -415,7 +278,7 @@ export default function App() {
             <div className="max-w-7xl mx-auto px-4 py-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Arrondissement */}
               <div>
-                <label className="text-xs text-white/50 mb-1.5 block flex items-center gap-1">
+                <label className="text-xs text-white/50 mb-1.5 flex items-center gap-1">
                   <MapPin size={12} /> Arrondissement
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -437,7 +300,7 @@ export default function App() {
 
               {/* Price */}
               <div>
-                <label className="text-xs text-white/50 mb-1.5 block flex items-center gap-1">
+                <label className="text-xs text-white/50 mb-1.5 flex items-center gap-1">
                   <Euro size={12} /> Budget
                 </label>
                 <div className="flex gap-1.5">
@@ -464,7 +327,7 @@ export default function App() {
 
               {/* Type */}
               <div>
-                <label className="text-xs text-white/50 mb-1.5 block flex items-center gap-1">
+                <label className="text-xs text-white/50 mb-1.5 flex items-center gap-1">
                   <Sparkles size={12} /> Type
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -497,7 +360,7 @@ export default function App() {
 
               {/* Rating */}
               <div>
-                <label className="text-xs text-white/50 mb-1.5 block flex items-center gap-1">
+                <label className="text-xs text-white/50 mb-1.5 flex items-center gap-1">
                   <Star size={12} /> Note minimum
                 </label>
                 <div className="flex gap-1.5">
@@ -526,12 +389,13 @@ export default function App() {
         <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-4">
           <div className="flex flex-col sm:flex-row gap-3 items-end">
             <div className="flex-1 w-full">
-              <label className="text-xs text-white/50 mb-1 block flex items-center gap-1">
+              <label htmlFor="address" className="text-xs text-white/50 mb-1 flex items-center gap-1">
                 <Navigation size={12} /> Recherche par quartier / adresse
               </label>
               <div className="relative">
                 <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
                 <input
+                  id="address"
                   type="text"
                   placeholder="Châtelet, Montmartre, Bastille, Oberkampf, Pigalle..."
                   value={addressInput}
@@ -542,8 +406,9 @@ export default function App() {
               </div>
             </div>
             <div className="w-full sm:w-48">
-              <label className="text-xs text-white/50 mb-1 block">Rayon : {radius} km</label>
+              <label htmlFor="radius" className="text-xs text-white/50 mb-1 block">Rayon : {radius} km</label>
               <input
+                id="radius"
                 type="range"
                 min={0.5}
                 max={10}
@@ -562,6 +427,7 @@ export default function App() {
               </button>
               {userCoords && (
                 <button
+                  aria-label="Effacer la recherche par quartier"
                   onClick={clearAddressSearch}
                   className="px-3 py-2.5 bg-white/10 text-white/60 rounded-xl text-sm hover:bg-white/15 transition-all border border-white/10"
                 >
@@ -570,6 +436,11 @@ export default function App() {
               )}
             </div>
           </div>
+          {addressNotFound && (
+            <p role="alert" className="mt-2 text-xs text-amber-300">
+              Quartier non reconnu. Essayez par exemple Châtelet, Bastille ou Pigalle.
+            </p>
+          )}
           {userCoords && (
             <div className="mt-2 text-xs text-purple-300 flex items-center gap-1">
               <MapPin size={12} />
@@ -652,6 +523,7 @@ export default function App() {
                         <img src={bar.image} alt={bar.name} className="w-6 h-6 rounded-full object-cover" />
                         <span className="text-xs text-white/80 max-w-[80px] truncate">{bar.name}</span>
                         <button
+                          aria-label={`Retirer ${bar.name} du comparateur`}
                           onClick={() => removeFromCompare(bar.id)}
                           className="w-4 h-4 rounded-full bg-white/20 text-white/60 flex items-center justify-center hover:bg-red-500/50 hover:text-white transition-colors"
                         >
@@ -689,12 +561,14 @@ export default function App() {
         {/* Map view */}
         {viewMode === "map" && (
           <div className="mb-6">
-            <BarMap
-              bars={filteredBars}
-              onSelectBar={handleMapSelectBar}
-              userCoords={userCoords}
-              radius={radius}
-            />
+            <Suspense fallback={<div className="h-[450px] rounded-2xl bg-white/5" />}>
+              <BarMap
+                bars={filteredBars}
+                onSelectBar={handleMapSelectBar}
+                userCoords={userCoords}
+                radius={radius}
+              />
+            </Suspense>
           </div>
         )}
 
@@ -738,7 +612,7 @@ export default function App() {
                       <p className="text-white text-sm truncate">{bar.name}</p>
                       <p className="text-white/40 text-xs truncate">{bar.quartier}</p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-amber-400 text-xs">★ {bar.ratingOutOf}</span>
+                        <span className="text-amber-400 text-xs">★ {formatRating(bar.rating)}</span>
                         {bar.pintePrixHH !== "N/D" && (
                           <span className="text-green-400 text-xs">🍺 {bar.pintePrixHH}</span>
                         )}
@@ -773,7 +647,7 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-black/30 border-t border-white/10 py-6 text-center">
         <p className="text-sm text-white/30">
-          Paris by Night — Guide des bars dansants parisiens &bull; Per Maria
+          Paris by Night — Guide des bars dansants parisiens &bull; Photos : Unsplash
         </p>
       </footer>
 
