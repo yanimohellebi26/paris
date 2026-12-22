@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Bar } from "./data";
+import { formatRating } from "../../lib/bars";
 
 interface BarMapProps {
   bars: Bar[];
@@ -30,8 +31,9 @@ export function BarMap({ bars, onSelectBar, userCoords, radius }: BarMapProps) {
       scrollWheelZoom: true,
     });
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      className: "map-tiles-dark",
       maxZoom: 19,
     }).addTo(map);
 
@@ -92,17 +94,13 @@ export function BarMap({ bars, onSelectBar, userCoords, radius }: BarMapProps) {
             </div>
             <div style="display: flex; gap: 6px; margin: 4px 0; flex-wrap: wrap;">
               <span style="background: ${color}22; color: ${color}; padding: 2px 6px; border-radius: 8px; font-size: 10px;">${bar.type}</span>
-              <span style="color: #22c55e; font-size: 11px;">★ ${bar.ratingOutOf}</span>
+              <span style="color: #22c55e; font-size: 11px;">★ ${formatRating(bar.rating)}</span>
             </div>
             ${bar.pintePrixHH !== "N/D" ? `<div style="color: #22c55e; font-size: 11px;">🍺 HH: ${bar.pintePrixHH}</div>` : ''}
             <div style="color: #aaa; font-size: 10px; margin-top: 2px;">${bar.totalRatings} avis</div>
           </div>
         </div>
       `, { maxWidth: 250, className: "custom-popup" });
-
-      marker.on("click", () => {
-        // The popup shows on click by default
-      });
 
       // Double click opens reviews
       marker.on("dblclick", () => {

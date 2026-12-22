@@ -1,7 +1,8 @@
-import { X, MapPin, Clock, Music, Sparkles, Beer, Users, Star, Euro, Calendar, ExternalLink } from "lucide-react";
+import { X, MapPin, Clock, Music, Sparkles, Users, Star, Euro, Calendar, ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 import type { Bar } from "./data";
 import { StarRating } from "./star-rating";
+import { bestFlags, formatRating } from "../../lib/bars";
 
 interface BarComparatorProps {
   bars: Bar[];
@@ -9,16 +10,9 @@ interface BarComparatorProps {
   onRemoveBar: (id: number) => void;
 }
 
-function getBestValue(bars: Bar[], getValue: (b: Bar) => number, lowerIsBetter = false): number[] {
-  const values = bars.map(getValue);
-  const best = lowerIsBetter ? Math.min(...values.filter(v => v > 0)) : Math.max(...values);
-  return bars.map((_, i) => (values[i] === best && values[i] > 0 ? 1 : 0));
-}
-
 export function BarComparator({ bars, onClose, onRemoveBar }: BarComparatorProps) {
-  const bestPrice = getBestValue(bars, (b) => b.prixMinHH || 999, true);
-  const bestRating = getBestValue(bars, (b) => b.rating);
-  const bestReviews = getBestValue(bars, (b) => b.totalRatings);
+  const bestPrice = bestFlags(bars.map((b) => b.prixMinHH), true);
+  const bestRating = bestFlags(bars.map((b) => b.rating));
 
   const typeLabels: Record<string, { label: string; color: string }> = {
     "bar-dansant": { label: "Bar Dansant", color: "bg-fuchsia-500/20 text-fuchsia-300" },
@@ -38,7 +32,7 @@ export function BarComparator({ bars, onClose, onRemoveBar }: BarComparatorProps
       render: (bar, idx) => (
         <div className={`flex flex-col items-center gap-1 ${bestRating[idx] ? "ring-2 ring-amber-400/50 rounded-xl p-2 bg-amber-400/5" : "p-2"}`}>
           <StarRating rating={bar.rating} size={14} />
-          <span className="text-white text-sm">{bar.ratingOutOf}</span>
+          <span className="text-white text-sm">{formatRating(bar.rating)}</span>
           <span className="text-white/40 text-xs">{bar.totalRatings} avis</span>
           {bestRating[idx] ? <span className="text-amber-400 text-xs mt-0.5">🏆 Meilleure note</span> : null}
         </div>
@@ -164,6 +158,9 @@ export function BarComparator({ bars, onClose, onRemoveBar }: BarComparatorProps
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Comparateur"
         className="relative bg-gradient-to-b from-slate-900 to-slate-950 rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden border border-white/10"
         onClick={(e) => e.stopPropagation()}
       >
@@ -176,7 +173,7 @@ export function BarComparator({ bars, onClose, onRemoveBar }: BarComparatorProps
             </h2>
             <p className="text-white/40 text-xs mt-0.5">{bars.length} bar{bars.length > 1 ? "s" : ""} sélectionné{bars.length > 1 ? "s" : ""}</p>
           </div>
-          <button onClick={onClose} className="bg-white/10 rounded-full p-2 text-white/60 hover:bg-white/20 transition-colors">
+          <button aria-label="Fermer" onClick={onClose} className="bg-white/10 rounded-full p-2 text-white/60 hover:bg-white/20 transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -194,6 +191,7 @@ export function BarComparator({ bars, onClose, onRemoveBar }: BarComparatorProps
                     <th key={bar.id} className="p-3 min-w-[200px] max-w-[260px]">
                       <div className="relative">
                         <button
+                          aria-label={`Retirer ${bar.name}`}
                           onClick={() => onRemoveBar(bar.id)}
                           className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500/80 text-white flex items-center justify-center hover:bg-red-500 transition-colors z-10"
                         >

@@ -1,3 +1,7 @@
-@import './fonts.css';
 @import './tailwind.css';
 @import './theme.css';
+
+/* OpenStreetMap has no dark tiles: invert the light ones */
+.map-tiles-dark {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.4);
+}
