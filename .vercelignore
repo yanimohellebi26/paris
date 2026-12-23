@@ -1,0 +1,6 @@
+.env
+.env.*
+.travail
+node_modules
+dist
+PLAN_PORTFOLIO.md
