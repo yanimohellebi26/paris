@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { arrondissements, barsData } from "../app/components/data";
-import { addReview, bestFlags, filterBars, haversine, locate } from "./bars";
+import { arrondissements, barsData, quartiers } from "../app/components/data";
+import { filterBars, groupBars, haversine, locate, lowestFlags } from "./bars";
 
 const names = (bars: { name: string }[]) => bars.map((b) => b.name);
 
@@ -33,9 +33,20 @@ describe("filterBars", () => {
     expect(names(filterBars(barsData, { query: "salsa" }))).toEqual(["Le Comptoir Général"]);
   });
 
-  it("combines filters", () => {
-    const result = filterBars(barsData, { type: "club", priceLevel: 2 });
-    expect(names(result)).toEqual(["Le Zazou", "La Bellevilloise"]);
+  it("combines type, music and arrondissement", () => {
+    expect(names(filterBars(barsData, { type: "club", musique: "Rock" }))).toEqual([
+      "La Bellevilloise",
+      "Le Bus Palladium",
+    ]);
+    expect(names(filterBars(barsData, { type: "club", musique: "Rock", arrondissement: "20e" }))).toEqual([
+      "La Bellevilloise",
+    ]);
+  });
+
+  it("leaves out unknown prices when a highest price is set", () => {
+    const result = filterBars(barsData, { maxPinte: 4 });
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every((b) => b.prixMinHH !== null && b.prixMinHH <= 4)).toBe(true);
   });
 
   it("keeps only bars within the radius, nearest first", () => {
@@ -47,17 +58,19 @@ describe("filterBars", () => {
   });
 
   it("puts unknown prices last in both price orders", () => {
-    const unknown = barsData.filter((b) => b.prixMinHH === 0).length;
+    const unknown = barsData.filter((b) => b.prixMinHH === null).length;
+    expect(unknown).toBeGreaterThan(0);
     for (const sortBy of ["price-asc", "price-desc"] as const) {
       const prices = filterBars(barsData, { sortBy }).map((b) => b.prixMinHH);
-      expect(prices.slice(-unknown).every((p) => p === 0)).toBe(true);
-      expect(prices.slice(0, -unknown).every((p) => p > 0)).toBe(true);
+      const known = prices.slice(0, -unknown).map(Number);
+      expect(prices.slice(-unknown).every((p) => p === null)).toBe(true);
+      expect(known).toEqual([...known].sort((a, b) => (sortBy === "price-asc" ? a - b : b - a)));
     }
   });
 
   it("does not reorder the source data", () => {
     const before = names(barsData);
-    filterBars(barsData, { sortBy: "rating-desc" });
+    filterBars(barsData, { sortBy: "price-desc" });
     expect(names(barsData)).toEqual(before);
   });
 
@@ -66,21 +79,31 @@ describe("filterBars", () => {
   });
 });
 
-describe("addReview", () => {
-  it("updates the average and the count without mutating the bar", () => {
-    const bar = { ...barsData[0], rating: 4, totalRatings: 3, reviews: [] };
-    const updated = addReview(bar, { id: 1, author: "Test", rating: 2, comment: "ok", date: "2026-01-01" });
-    expect(updated.rating).toBe(3.5);
-    expect(updated.totalRatings).toBe(4);
-    expect(updated.reviews).toHaveLength(1);
-    expect(bar.reviews).toHaveLength(0);
+describe("groupBars", () => {
+  it("places every bar on exactly one face, by neighbourhood", () => {
+    const groupes = groupBars(barsData, false);
+    expect(groupes.map((g) => g.nom)).toEqual(quartiers.map((q) => q.nom));
+    const ids = groupes.flatMap((g) => g.bars.map((b) => b.id)).sort((a, b) => a - b);
+    expect(ids).toEqual(barsData.map((b) => b.id).sort((a, b) => a - b));
+  });
+
+  it("drops the neighbourhoods left empty by the filters", () => {
+    const groupes = groupBars(filterBars(barsData, { arrondissement: "10e" }), false);
+    expect(groupes.map((g) => g.nom)).toEqual(["Canal Saint-Martin"]);
+  });
+
+  it("keeps the order of a sorted list", () => {
+    const tri = filterBars(barsData, { sortBy: "price-asc" });
+    const groupes = groupBars(tri, true);
+    expect(groupes.flatMap((g) => names(g.bars))).toEqual(names(tri));
+    expect(groupes.every((g) => g.bars.length <= 3)).toBe(true);
   });
 });
 
-describe("bestFlags", () => {
-  it("never declares an unknown value the best", () => {
-    expect(bestFlags([0, 4, 5], true)).toEqual([false, true, false]);
-    expect(bestFlags([0, 0], true)).toEqual([false, false]);
+describe("lowestFlags", () => {
+  it("never declares an unknown value the lowest", () => {
+    expect(lowestFlags([null, 4, 5])).toEqual([false, true, false]);
+    expect(lowestFlags([null, null])).toEqual([false, false]);
   });
 });
 
@@ -88,5 +111,17 @@ describe("data", () => {
   it("has unique ids and only arrondissements offered by the filter", () => {
     expect(new Set(barsData.map((b) => b.id)).size).toBe(barsData.length);
     expect(barsData.every((b) => arrondissements.includes(b.arrondissement))).toBe(true);
+  });
+
+  it("holds no rating, review count or testimonial", () => {
+    for (const bar of barsData) {
+      expect(Object.keys(bar).filter((k) => /rating|review|note|avis/i.test(k))).toEqual([]);
+    }
+  });
+
+  it("prints on each poster a price that matches the record", () => {
+    for (const bar of barsData.filter((b) => b.prixMinHH !== null)) {
+      expect(Number.parseFloat(bar.affiche.gros.replace(",", "."))).toBe(bar.prixMinHH);
+    }
   });
 });

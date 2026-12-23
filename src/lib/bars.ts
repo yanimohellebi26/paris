@@ -1,24 +1,20 @@
-import type { Bar, Review } from "../app/components/data";
+import { quartiers } from "../app/components/data";
+import type { Bar } from "../app/components/data";
 
 export interface Coords {
   lat: number;
   lng: number;
 }
 
-export type SortOption =
-  | "default"
-  | "price-asc"
-  | "price-desc"
-  | "rating-desc"
-  | "rating-asc"
-  | "reviews-desc";
+export type SortOption = "default" | "price-asc" | "price-desc";
 
 export interface BarFilters {
   query?: string;
-  arrondissement?: string;
-  priceLevel?: number | null;
+  arrondissement?: string | null;
+  /** Highest accepted happy hour pint price. Bars without a recorded price are left out. */
+  maxPinte?: number | null;
   type?: string | null;
-  minRating?: number;
+  musique?: string | null;
   /** When set, only the bars with these ids are kept (favorites view). */
   onlyIds?: number[] | null;
   center?: Coords | null;
@@ -84,10 +80,10 @@ export function haversine(a: Coords, b: Coords): number {
 export function filterBars(bars: Bar[], filters: BarFilters): Bar[] {
   const {
     query = "",
-    arrondissement = "Tous",
-    priceLevel = null,
+    arrondissement = null,
+    maxPinte = null,
     type = null,
-    minRating = 0,
+    musique = null,
     onlyIds = null,
     center = null,
     radiusKm = 3,
@@ -98,50 +94,57 @@ export function filterBars(bars: Bar[], filters: BarFilters): Bar[] {
   const result = bars.filter(
     (b) =>
       (!onlyIds || onlyIds.includes(b.id)) &&
-      (!q || [b.name, b.quartier, b.description, b.address, ...b.musique].some((t) => normalize(t).includes(q))) &&
-      (arrondissement === "Tous" || b.arrondissement === arrondissement) &&
-      (!priceLevel || b.priceLevel === priceLevel) &&
+      (!q ||
+        [b.name, b.quartier, b.description, b.address ?? "", ...b.musique, ...b.soirees].some((t) =>
+          normalize(t).includes(q)
+        )) &&
+      (!arrondissement || b.arrondissement === arrondissement) &&
+      (maxPinte === null || (b.prixMinHH !== null && b.prixMinHH <= maxPinte)) &&
       (!type || b.type === type) &&
-      b.rating >= minRating &&
+      (!musique || b.musique.includes(musique)) &&
       (!center || haversine(center, b) <= radiusKm)
   );
 
   switch (sortBy) {
-    // Bars without a known price (prixMinHH = 0) always go last.
+    // Bars without a recorded price always go last.
     case "price-asc":
-      return result.sort((a, b) => (a.prixMinHH || Infinity) - (b.prixMinHH || Infinity) || 0);
+      return result.sort((a, b) => (a.prixMinHH ?? 99) - (b.prixMinHH ?? 99));
     case "price-desc":
-      return result.sort((a, b) => b.prixMinHH - a.prixMinHH);
-    case "rating-desc":
-      return result.sort((a, b) => b.rating - a.rating);
-    case "rating-asc":
-      return result.sort((a, b) => a.rating - b.rating);
-    case "reviews-desc":
-      return result.sort((a, b) => b.totalRatings - a.totalRatings);
+      return result.sort((a, b) => (b.prixMinHH ?? 0) - (a.prixMinHH ?? 0));
     default:
       return center ? result.sort((a, b) => haversine(center, a) - haversine(center, b)) : result;
   }
 }
 
-/** Returns the bar with the review on top and its average updated. */
-export function addReview(bar: Bar, review: Review): Bar {
-  const totalRatings = bar.totalRatings + 1;
-  return {
-    ...bar,
-    reviews: [review, ...bar.reviews],
-    totalRatings,
-    rating: (bar.rating * bar.totalRatings + review.rating) / totalRatings,
-  };
+/** For each value, whether it is the lowest one. null means "not recorded" and never wins. */
+export function lowestFlags(values: (number | null)[]): boolean[] {
+  const known = values.filter((v) => v !== null);
+  return values.map((v) => v !== null && v === Math.min(...known));
 }
 
-/** For each value, whether it is the best one. Zero means "unknown" and never wins. */
-export function bestFlags(values: number[], lowerIsBetter = false): boolean[] {
-  const known = values.filter((v) => v > 0);
-  if (known.length === 0) return values.map(() => false);
-  const best = lowerIsBetter ? Math.min(...known) : Math.max(...known);
-  return values.map((v) => v === best);
+export interface Groupe {
+  id: string;
+  nom: string | null;
+  bars: Bar[];
 }
 
-export function formatRating(rating: number): string {
-  return `${rating.toLocaleString("fr-FR", { maximumFractionDigits: 2 })}/5`;
+/**
+ * Splits the bars into faces of the column: one per neighbourhood or, when the
+ * order matters (price, distance), consecutive runs of three.
+ */
+export function groupBars(bars: Bar[], ordered: boolean): Groupe[] {
+  if (ordered) {
+    const groupes: Groupe[] = [];
+    for (let i = 0; i < bars.length; i += 3) {
+      groupes.push({ id: `rang-${i}`, nom: null, bars: bars.slice(i, i + 3) });
+    }
+    return groupes;
+  }
+  return quartiers
+    .map((q) => ({
+      id: q.id,
+      nom: q.nom,
+      bars: q.bars.flatMap((id) => bars.filter((b) => b.id === id)),
+    }))
+    .filter((g) => g.bars.length > 0);
 }
