@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/yanimohellebi26/paris/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/paris/actions/workflows/ci.yml)
 
+> **In English.** Seventeen bars, clubs and lounges where you can dance in Paris, printed as posters on a turning Morris column. You can search by name, district or music, filter by the price of a pint, open a map and compare two or three places. Everything runs in the browser, with no server and no API key. Prices and opening hours were noted in early 2026 and have not been checked with the venues. [Turn the column](https://paris-by-night-umber.vercel.app).
+
 **Démo : [paris-by-night-umber.vercel.app](https://paris-by-night-umber.vercel.app)**, sans compte ni installation.
 
 Guide de 17 bars, clubs et lounges où danser à Paris, présenté sur une colonne Morris : chaque bar a son affiche, avec le prix de la pinte en happy hour imprimé en gros. La colonne tourne d'un quartier à l'autre quand on fait défiler la liste. Tout se passe dans le navigateur, sans serveur ni clé d'API.
