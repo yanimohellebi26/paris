@@ -1,8 +1,6 @@
 import { createRoot } from "react-dom/client";
-import "@fontsource/league-gothic/latin-400.css";
-import "@fontsource/bevan/latin-400.css";
-import "@fontsource-variable/libre-franklin/wght.css";
-import App from "./app/App.tsx";
-import "./styles/index.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "./styles/nuit.css";
+import Guide from "./ecrans/Guide";
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<Guide />);

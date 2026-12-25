@@ -30,3 +30,6 @@ npm-debug.log*
 .vercel
 .env*.local
 .env*
+
+# Files a person downloads by hand
+depot/

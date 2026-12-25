@@ -1,0 +1,20 @@
+{
+  "name": "Paris by Night",
+  "short_name": "Paris by Night",
+  "description": "Les bars et clubs ouverts ce soir à Paris",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b2150",
+  "theme_color": "#0b2150",
+  "icons": [
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icones/icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Carte", "url": "/carte" },
+    { "name": "Composer sa soirée", "url": "/soiree" }
+  ]
+}

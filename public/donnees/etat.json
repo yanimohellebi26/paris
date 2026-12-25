@@ -1,0 +1,59 @@
+{
+ "collecte": "2026-12-25T14:55:23Z",
+ "sources": {
+  "openstreetmap": {
+   "le": "2026-12-25",
+   "licence": "ODbL 1.0",
+   "url": "https://www.openstreetmap.org/copyright",
+   "credit": "© les contributeurs d'OpenStreetMap"
+  },
+  "sirene": {
+   "licence": "Licence Ouverte 2.0",
+   "url": "https://recherche-entreprises.api.gouv.fr",
+   "credit": "Insee, répertoire Sirene"
+  },
+  "adresses": {
+   "licence": "Licence Ouverte 2.0",
+   "url": "https://adresse.data.gouv.fr",
+   "credit": "Base Adresse Nationale"
+  }
+ },
+ "origine": {
+  "rattaches": 15,
+  "retires": [
+   {
+    "id": 7,
+    "nom": "Le Zazou",
+    "raison": "Fermé au registre des entreprises le 17 septembre 2026. L'adresse est aujourd'hui celle d'Occo.",
+    "source": "https://annuaire-entreprises.data.gouv.fr"
+   },
+   {
+    "id": 17,
+    "nom": "P'tit Louis",
+    "raison": "Fermeture probable : une autre enseigne est inscrite à cette adresse depuis avril 2026, et rien de récent ne confirme le bar.",
+    "source": "https://annuaire-entreprises.data.gouv.fr"
+   }
+  ]
+ },
+ "comptes": {
+  "osm": 2247,
+  "lieux": 2129,
+  "parType": {
+   "bar": 1723,
+   "pub": 277,
+   "concert": 57,
+   "club": 72
+  },
+  "avecHoraires": 948,
+  "avecHorairesDuSite": 72,
+  "avecHorairesControles": 510,
+  "avecPhoto": 89,
+  "avecPhotoDuQuartier": 1731,
+  "ecartes": {
+   "fermé sur la carte": 3,
+   "relecture": 5,
+   "fermé au registre": 21
+  },
+  "doublons": 14
+ }
+}
