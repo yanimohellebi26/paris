@@ -28,6 +28,22 @@ describe("App", () => {
     expect(screen.getByRole("status").textContent).toContain("17 bars");
   });
 
+  it("brings the map into view when it opens", async () => {
+    const vue = vi.fn();
+    Element.prototype.scrollIntoView = vue;
+    const user = userEvent.setup();
+    render(<App />);
+    expect(vue).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Carte" }));
+    expect(vue).toHaveBeenCalledTimes(1);
+    expect((vue.mock.contexts[0] as Element).className).toBe("carte-cadre");
+    expect(await screen.findByRole("region", { name: "Carte des bars" })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Carte" }));
+    expect(vue).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps favorites across visits", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);

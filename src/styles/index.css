@@ -248,8 +248,11 @@ input[type="range"] {
   font-weight: 600;
 }
 
-.bouton:hover:not(:disabled) {
-  background: var(--zinc-clair);
+/* On a touch screen a tap leaves the button hovered: no hover there, nor on a button already on */
+@media (hover: hover) {
+  .bouton:hover:not(:disabled, [aria-pressed="true"], [aria-expanded="true"]) {
+    background: var(--zinc-clair);
+  }
 }
 
 .bouton:active:not(:disabled) {
@@ -383,9 +386,14 @@ input[type="range"] {
   color: var(--encre-douce);
 }
 
-.ligne-action:hover:not(:disabled) {
-  background: var(--zinc-clair);
-  color: var(--encre);
+@media (hover: hover) {
+  .ligne-action:hover:not(:disabled) {
+    background: var(--zinc-clair);
+  }
+
+  .ligne-action:hover:not(:disabled, [aria-pressed="true"]) {
+    color: var(--encre);
+  }
 }
 
 .ligne-action[aria-pressed="true"] {
@@ -449,6 +457,10 @@ input[type="range"] {
   height: min(42rem, 78vh);
   background: var(--zinc-clair);
   z-index: 0;
+}
+
+.carte-cadre {
+  scroll-margin-block: 1rem;
 }
 
 .carte-fond {

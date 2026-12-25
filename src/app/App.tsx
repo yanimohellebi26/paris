@@ -28,6 +28,8 @@ function useEtroit() {
   return etroit;
 }
 
+const calme = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
 const km = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km`;
 
 export default function App() {
@@ -78,6 +80,12 @@ export default function App() {
   const [face, setFace] = useState(0);
   const faceVue = Math.min(face, Math.max(groupes.length - 1, 0));
 
+  // On a phone the map opens below the screen: bring it into view.
+  const carteRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showMap) carteRef.current?.scrollIntoView({ block: "nearest", behavior: calme() ? "auto" : "smooth" });
+  }, [showMap]);
+
   // Wide screens: scrolling through the neighbourhoods turns the column.
   useEffect(() => {
     if (etroit || showMap) return;
@@ -121,8 +129,7 @@ export default function App() {
     const r = section.getBoundingClientRect();
     const milieu = r.top + r.height / 2 + window.scrollY;
     const hauteur = document.documentElement.scrollHeight;
-    const calme = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: (milieu / hauteur) * (hauteur - window.innerHeight), behavior: calme ? "auto" : "smooth" });
+    window.scrollTo({ top: (milieu / hauteur) * (hauteur - window.innerHeight), behavior: calme() ? "auto" : "smooth" });
   };
 
   const toggleFavorite = (id: number) =>
@@ -282,9 +289,11 @@ export default function App() {
           </p>
 
           {showMap ? (
-            <Suspense fallback={<div className="carte">Chargement de la carte</div>}>
-              <BarMap bars={bars} onSelectBar={ouvrirDepuisCarte} center={center} radiusKm={radius} />
-            </Suspense>
+            <div ref={carteRef} className="carte-cadre">
+              <Suspense fallback={<div className="carte">Chargement de la carte</div>}>
+                <BarMap bars={bars} onSelectBar={ouvrirDepuisCarte} center={center} radiusKm={radius} />
+              </Suspense>
+            </div>
           ) : (
             <div ref={listeRef}>
               {groupes.map((g, i) => (
